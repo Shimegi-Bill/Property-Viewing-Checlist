@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e6e7a">
+<title>睇樓 Checklist｜香港二手樓通用版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef0ec;--panel:#fff;--ink:#1b2432;--soft:#56616f;--line:#d6dad4;
+  --accent:#0e6e7a;--accent-ink:#0a5058;--red:#c62828;--red-bg:#fdecea;--red-line:#f0b4ae;
+  --done:#2e7d5b;--field:#f4f6f3;--hint:#eef5f6;--hint-ink:#324a4f;--shadow:0 1px 0 rgba(27,36,50,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c;--panel:#1b212a;--ink:#e7ebef;--soft:#9aa6b3;--line:#2c343f;
+    --accent:#4bb8c6;--accent-ink:#8fd6df;--red:#ff7b72;--red-bg:#2d1716;--red-line:#6b2c28;
+    --done:#5cc493;--field:#222a34;--hint:#182428;--hint-ink:#b7ccd0;--shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161c;--panel:#1b212a;--ink:#e7ebef;--soft:#9aa6b3;--line:#2c343f;
+  --accent:#4bb8c6;--accent-ink:#8fd6df;--red:#ff7b72;--red-bg:#2d1716;--red-line:#6b2c28;
+  --done:#5cc493;--field:#222a34;--hint:#182428;--hint-ink:#b7ccd0;--shadow:none;
+}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;font-size:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei","Segoe UI",sans-serif}
+em,.k{font-style:normal;color:var(--red);font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px 48px}
+
+/* header */
+header{position:sticky;top:0;z-index:30;padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line)}
+.hin{max-width:680px;margin:0 auto;padding:0 14px 10px}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.theme{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--soft);cursor:pointer}
+.propbar{display:flex;gap:6px;margin-top:8px}
+.propbar select{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:700}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 11px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.warn{color:var(--red);border-color:var(--red-line)}
+.btn:active{transform:scale(.96)}
+.tabs{display:flex;gap:4px;margin-top:9px;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:3px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:8px;padding:6px 0;font-size:13.5px;color:var(--soft);cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:5px}
+.meta b{color:var(--accent-ink)}
+.saved{opacity:0;transition:.3s;color:var(--done);font-weight:700}.saved.on{opacity:1}
+
+/* cards */
+.lede{font-size:13.5px;color:var(--soft);margin:16px 2px 4px}
+.card{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.ch .n{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.ch.crit .n{background:var(--red)}
+.ch h2{margin:0;font-size:15.5px;font-weight:800;flex:1}
+.ch .cnt{font-size:12px;color:var(--soft)}
+
+.row{display:flex;gap:11px;padding:12px 15px;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer}
+.ch+.row{border-top:0}
+.row.crit{background:linear-gradient(90deg,var(--red-bg),transparent 65%)}
+.box{flex:0 0 auto;width:23px;height:23px;border:2px solid var(--line);border-radius:7px;background:var(--field);display:grid;place-items:center;margin-top:1px;transition:.15s}
+.box svg{width:14px;height:14px;stroke:#fff;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.txt{flex:1;font-size:14.5px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--red);background:var(--red-bg);border:1px solid var(--red-line);padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.tag.hos{color:var(--accent-ink);background:var(--hint);border-color:var(--line)}
+.row.done .box{background:var(--done);border-color:var(--done)}
+.row.done .box svg{opacity:1}
+.row.done .txt{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--line)}
+.row.done .txt em{color:var(--soft)}
+.q{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center;cursor:pointer}
+.q.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{max-height:0;overflow:hidden;transition:max-height .28s ease;background:var(--hint)}
+.hint .in{padding:11px 15px 12px 49px;font-size:13.2px;line-height:1.65;color:var(--hint-ink);border-top:1px dashed var(--line)}
+.fields{display:flex;flex-wrap:wrap;gap:6px 10px;padding:0 15px 13px 49px;margin-top:-5px}
+.fields label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft)}
+.fields input{width:92px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:14px}
+.fields input.wide{width:130px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.stars{display:flex;gap:4px;padding:12px 15px}
+.stars button{border:0;background:none;font-size:28px;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.stars button.on{color:#e0a100}
+textarea{width:100%;min-height:120px;background:var(--panel);border:0;padding:13px 15px;font-size:14.5px;resize:vertical;display:block}
+
+/* compare */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px}
+th,td{padding:9px 12px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--soft);font-weight:700;background:var(--field);position:sticky;left:0}
+td.best{color:var(--done);font-weight:800}
+td.bad{color:var(--red);font-weight:800}
+.empty{padding:22px 15px;color:var(--soft);font-size:14px}
+
+/* data */
+.stack{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.stack p{margin:0;font-size:13.5px;color:var(--soft)}
+.stack .grp{display:flex;gap:8px;flex-wrap:wrap}
+.form{padding:14px 15px;display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:12.5px;color:var(--soft)}
+.form input,.form select{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:15px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:9px;padding:8px;cursor:pointer;font-size:14px}
+.seg button.on{border-color:var(--accent);background:var(--hint);color:var(--accent-ink);font-weight:800}
+
+.foot{margin-top:22px;text-align:center;font-size:11.5px;color:var(--soft);line-height:1.7}
+.hide{display:none!important}
+
+@media print{
+  header{position:static;backdrop-filter:none}
+  .tabs,.propbar,.theme,.q,.bar,.btn{display:none!important}
+  body{background:#fff;font-size:12px}
+  .card{box-shadow:none;break-inside:avoid}
+  .hint{max-height:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div class="brand"><h1>🏠 睇樓 Checklist</h1><button class="theme" id="themeBtn">主題：自動</button></div>
+    <div class="propbar">
+      <select id="propSel" aria-label="揀盤"></select>
+      <button class="btn pri" id="addBtn">＋ 新盤</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-tab="check" class="on">檢查</button>
+      <button data-tab="compare">比較</button>
+      <button data-tab="data">盤資料 / 備份</button>
+    </div>
+    <div id="progWrap">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="meta"><span>完成 <b id="pc">0</b>/<span id="pt">0</span>　未清<em>必查</em> <b id="pcrit" style="color:var(--red)">0</b></span><span class="saved" id="saved">已儲存</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- CHECK -->
+  <div id="v-check">
+    <p class="lede">點文字＝剔；撳 <b>?</b> 睇「點檢查、點分辨」。<em>紅色字</em>係重點，<em>必查</em>項未清唔好落訂。所有資料只存喺你部裝置。</p>
+    <div id="sections"></div>
+    <div class="card">
+      <div class="ch"><div class="n">★</div><h2>整體評分</h2></div>
+      <div class="stars" id="stars"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="n">✎</div><h2>現場筆記</h2></div>
+      <textarea id="notes" placeholder="邊座邊室、直覺印象、傾到嘅價、要跟進嘅嘢…"></textarea>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div id="v-compare" class="hide">
+    <p class="lede">所有盤並排睇。<span style="color:var(--done);font-weight:700">綠色</span>＝同類最好，<em>紅色</em>＝要留意（估價低過叫價、有未清必查）。</p>
+    <div class="card"><div class="tbl" id="cmp"></div></div>
+  </div>
+
+  <!-- DATA -->
+  <div id="v-data" class="hide">
+    <div class="card">
+      <div class="ch"><div class="n">i</div><h2>而家呢個盤</h2></div>
+      <div class="form">
+        <label>盤名（例：XX苑 A座 12樓 C室）<input id="pName"></label>
+        <label>地區<input id="pArea" placeholder="例：大圍"></label>
+        <div><div style="font-size:12.5px;color:var(--soft);margin-bottom:4px">物業類型</div>
+          <div class="seg" id="pType"><button data-v="private">私樓 / 已補地價</button><button data-v="hos">居屋 / 公屋（未補）</button></div></div>
+        <p style="margin:0;font-size:12.5px;color:var(--soft)">揀「居屋」會多出補地價、買家資格、政府擔保期等項目。</p>
+        <button class="btn warn" id="delBtn">刪除呢個盤</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="n">⇅</div><h2>備份 / 轉機</h2></div>
+      <div class="stack">
+        <p>資料存喺呢部裝置嘅瀏覽器。換手機、清瀏覽器紀錄前，記得先<em>匯出備份</em>。</p>
+        <div class="grp">
+          <button class="btn pri" id="expBtn">匯出 JSON</button>
+          <label class="btn" style="display:inline-block">匯入 JSON<input type="file" id="impFile" accept="application/json" class="hide"></label>
+          <button class="btn" onclick="window.print()">列印／存 PDF</button>
+        </div>
+        <button class="btn warn" id="wipeBtn">清除全部資料</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">只作睇樓參考，唔構成法律、按揭或投資意見。<br>業權、按揭、稅項請向律師、銀行／按揭轉介確認。舊樓建議落訂前請驗樓師。</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ============ checklist content ============
+   crit: 必查（紅）｜hos: 只適用於居屋未補地價｜pvt: 只適用於私樓
+   f: 輸入欄 [key, label, placeholder, wide?]
+*/
+var SECTIONS=[
+{t:"業權與交易（落訂前必查）",crit:true,items:[
+ {id:"t1",crit:1,t:"<em>土地查冊</em>：業主身份、有冇<em>釘契</em>、按揭、<em>查封令</em>",
+  h:"去<em>土地註冊處</em>網上查冊（幾十蚊），對返<b>業主姓名</b>同身份證、睇有冇<em>釘契</em>（屋宇署命令、法院判令、押記）。有釘契嘅樓銀行可能<em>唔批按揭</em>。"},
+ {id:"t2",hos:1,crit:1,t:"確認係<em>已補地價</em>定<em>未補地價</em>",
+  h:"同一屋苑兩種盤都有，<em>差價可以過百萬</em>。未補地價要有<em>綠表或白居二資格</em>先買得。查冊睇轉讓契／補地價紀錄，唔好淨信經紀口講。"},
+ {id:"t3",hos:1,t:"（未補地價）買家資格、<em>政府擔保期</em>剩幾耐",
+  h:"未補地價居屋按揭跟<em>政府擔保期</em>計，樓齡愈高可借成數愈低。用樓宇<em>首次出售日期</em>計，唔係入伙年。向按揭轉介確認實際成數同年期。"},
+ {id:"t4",crit:1,t:"係咪<em>凶宅</em>／同層／上下層",
+  h:"要經紀喺<em>物業資料表格白紙黑字</em>寫低。自己再上凶宅網查，並做<em>網上銀行估價</em>——顯示「<em>不適用</em>」或估值異常低，多數有事。凶宅按揭難做，將來轉手亦難。"},
+ {id:"t5",crit:1,t:"有冇<em>僭建</em>、改則、封露台",
+  h:"攞<b>樓契則圖</b>對比實際間隔。僭建銀行可<em>拒批按揭</em>，屋宇署可發<em>清拆令</em>，跟契落你身上。窗台外伸、天台搭建、打通結構牆都要留意。"},
+ {id:"t6",crit:1,t:"叫價 vs <em>銀行估價</em>（估唔估到價）",
+  h:"按揭以<em>成交價同估價較低者</em>計。估價低過叫價，<em>差額要你自己補</em>（抬錢上會）。落訂前格<b>2–3間銀行</b>估價。",
+  f:[["price","叫價","萬"],["val","最高估價","萬"]]}
+]},
+{t:"按揭與財務",items:[
+ {id:"m1",crit:1,t:"計清<em>首期＋雜費</em>總現金",
+  h:"首期之外仲有<em>印花稅</em>、律師費、代理佣金（一般1%）、按揭保險費、裝修、搬屋。<em>印花稅按樓價分級</em>，向律師確認實數，唔好估。"},
+ {id:"m2",t:"<em>供款與入息比率</em>（DTI）過唔過",
+  h:"每月供款一般<em>唔可以超過月入50%</em>（連其他貸款）。9成按揭要<em>首置＋固定收入</em>，非固定收入多數最高8成。先做<b>按揭預批</b>先睇樓最穩陣。"},
+ {id:"m3",t:"<em>樓齡</em>影響按揭年期",
+  h:"私樓常見計法：還款期 ≤ <em>75 − 樓齡</em>，亦受<em>人齡</em>限制，封頂30年。樓齡太高，年期縮短、月供上升，會連帶令DTI過唔到。個別銀行對舊樓更保守，要格價。"},
+ {id:"m4",t:"<em>按揭保險</em>（7成以上）條件",
+  h:"借7成以上要經<em>按證公司按揭保險</em>，有樓價上限、首置、不可出租等條件，保費一筆過或分期。唔同成數保費差好遠，計埋總成本。"}
+]},
+{t:"大廈與管理",items:[
+ {id:"b1",crit:1,t:"未來有冇<em>大維修</em>？<em>每戶攤派</em>幾錢",
+  h:"<em>最傷荷包一項</em>。問管理處／業主立案法團有冇<em>已通過或即將</em>嘅大維修（外牆、升降機、喉管、天台），每戶可以<em>幾萬至十幾萬</em>。未入伙就接火棒最唔抵。"},
+ {id:"b2",t:"近年做過咩維修、<em>維修基金</em>夠唔夠",
+  h:"攞維修紀錄。定期保養＝管理有心；十幾年冇郁、基金唔夠＝好快要夾錢。問埋有冇<em>拖欠</em>成數高（影響將來收錢做工程）。"},
+ {id:"b3",t:"有冇屋宇署<em>強制驗樓／驗窗</em>未完成",
+  h:"30年以上樓宇要做<em>強制驗樓</em>，10年以上要<em>強制驗窗</em>。未完成嘅命令跟契走，成交後<em>要你處理</em>。可問管理處或屋宇署查。"},
+ {id:"b4",t:"<em>管理費</em>、差餉地租、會所費",
+  h:"問清每月總開支同有冇<em>拖欠</em>；律師成交前會做欠款查冊，但自己先問。會所年費、泊車等另計。",
+  f:[["mgmt","管理費","$/月"]]},
+ {id:"b5",t:"管理質素：大堂、走廊、垃圾房、保安",
+  h:"<em>公共地方反映真實樓況</em>——業主可以裝修單位，但化妝唔到走廊。望走廊天花有冇<em>石屎剝落</em>、水漬；升降機新唔新；垃圾房有冇蟑螂老鼠。"}
+]},
+{t:"單位內部（舊樓重點）",items:[
+ {id:"u1",crit:1,t:"<em>滲漏</em>：天花、牆角、窗邊水漬／發霉",
+  h:"搵<em>黃啡水漬圈</em>、<em>發霉黑點</em>、<em>油漆起泡</em>。手掌撳牆：涼、濕、軟＝有水氣。<b>落雨後去睇最現形</b>；手機電筒<b>打斜光</b>掃天花牆身，補過嘅位即刻見到。淨係某個角落新油＝<em>多數遮緊漏</em>。開櫃、拉開傢俬聞下有冇霉味。"},
+ {id:"u2",t:"<em>喉管</em>：水壓、鏽水、去水、暗漏",
+  h:"扭開<b>所有</b>水喉，睇水壓、頭幾秒有冇<em>黃鏽水</em>（舊鍍鋅喉）。盆入滿水再放，睇去水快唔快。櫃底有<em>綠白腐蝕</em>、水漬、常備抹布水桶＝<em>暗漏</em>。廚廁天花係樓上漏水最先現形位。"},
+ {id:"u3",t:"<em>石屎剝落</em>、<em>鋼筋外露</em>、裂縫",
+  h:"用硬幣／指節敲可疑位：<em>「空」聲＝快剝落</em>，實聲＝ok。流出<em>咖啡色鏽水</em>＝入面鋼筋生鏽。<b>髮絲裂＝正常</b>；闊裂、斜向或<em>階梯狀裂紋</em>穿過結構牆＝要問清楚／請驗樓師。"},
+ {id:"u4",t:"<em>鋁窗</em>：鏽蝕、開關、密封膠條",
+  h:"逐隻開關試：順唔順、鎖唔鎖得實、搖起有冇咯咯聲。角位螺絲有<em>鏽或白色粉狀腐蝕</em>、膠條<em>硬化爆裂</em>＝老化，打風易<em>滲水甚至甩窗</em>。換窗一戶<b>幾千至過萬</b>。"},
+ {id:"u5",t:"地台傾斜、<em>空鼓</em>地磚",
+  h:"放<b>波子／筆</b>喺地下睇滾唔滾，或用手機<b>水平儀 app</b>。敲地磚「空」聲＝<em>空鼓</em>。輕微斜＝舊樓常見；<em>明顯同一方向</em>傾斜要留意沉降。"},
+ {id:"u6",t:"<em>電力</em>：電箱、插座、電線",
+  h:"舊式<em>磁製保險絲</em>、兩腳插、成屋得幾個插座＝多數要<em>全屋重鋪電（幾萬）</em>。帶叉電器逐個插座試；拖板叠拖板＝插座唔夠。"},
+ {id:"u7",t:"實用面積、<em>間隔</em>、傢俬擺位",
+  h:"唔好淨信廣告呎數。<b>帶捲尺</b>度主要位（床、梳化、雪櫃）。<em>鑽石廳、斜角、長走廊</em>好食位。望埋冷氣位、熱水爐、洗衣機位。",
+  f:[["size","實用面積","呎"],["year","落成年份","年"]]},
+ {id:"u8",t:"手機<em>訊號</em>、上網",
+  h:"喺每間房試打電話同 speed test。部分舊樓低層、廁所訊號好差；問埋寬頻有邊幾間供應。"}
+]},
+{t:"環境與安全",items:[
+ {id:"e1",t:"<em>座向</em>、樓層、<em>西斜</em>",
+  h:"手機<b>指南針</b>睇座向：<em>向西＝西斜</em>，下午熱、電費高。低層留意光線同私隱；高層問升降機夠唔夠。"},
+ {id:"e2",t:"<em>噪音</em>：馬路、學校、街市、鐵路",
+  h:"<b>開晒窗靜企30秒</b>聽。認真嘅盤<em>唔同時段再嚟一次</em>（平日早上、夜晚）。留意附近幼稚園、酒吧、垃圾站、巴士站。"},
+ {id:"e3",t:"採光、<em>對流</em>、景觀會唔會被擋",
+  h:"數窗、睇對唔對流；淨一面窗易焗易霉。望出去<em>有冇地盤／空地</em>——而家開揚唔代表將來，可查規劃署分區圖。"},
+ {id:"e4",t:"<em>斜坡</em>、<em>水浸</em>風險（打風落雨）",
+  h:"屋苑後面有斜坡，可上<em>土力工程處斜坡資料</em>查維修責任同評級。近海、低窪位問下以前打風有冇<em>水浸／海水倒灌</em>。舊樓打風最常見係<em>鋁窗滲水</em>同<em>外牆剝落</em>。"},
+ {id:"e5",t:"周邊配套：街市、超市、診所、學校",
+  h:"行一轉周邊，睇買餸、睇醫生方唔方便；有小朋友計劃就查<b>校網</b>。"}
+]},
+{t:"通勤實測",items:[
+ {id:"c1",t:"實際<em>行到港鐵站</em>計時",
+  h:"<b>自己行一次計時</b>，唔好信「幾分鐘」。留意<em>斜路、樓梯、過馬路</em>，同落雨有冇上蓋。",
+  f:[["walk","行程","分鐘"]]},
+ {id:"c2",t:"試搭：去<em>返工</em>地點",
+  h:"揀<em>平時出門繁忙時段</em>真係搭一轉，連轉車同等車先準。",
+  f:[["d1","目的地","例：荔枝角",1],["d1m","用時","分鐘"]]},
+ {id:"c3",t:"試搭：去<em>第二常去</em>地點",
+  h:"例如屋企人、另一半、學校。長期每星期幾次嘅路線，影響生活質素好大。",
+  f:[["d2","目的地","例：粉嶺",1],["d2m","用時","分鐘"]]}
+]},
+{t:"賣方與「化妝樓」警號",items:[
+ {id:"s1",t:"業主<em>賣樓原因</em>、持貨幾耐",
+  h:"急放、短炒可能有議價空間，但亦可能有<em>隱情</em>（大維修將至、漏水、鄰居問題），順住追問。"},
+ {id:"s2",t:"<em>上手成交價</em>、區內近期成交",
+  h:"查同座、同屋苑近3個月成交，睇叫價合唔合理，做<b>議價籌碼</b>。"},
+ {id:"s3",crit:1,t:"「<em>化妝樓</em>」警號",
+  h:"<em>成屋新油＋濃油漆味／香薰</em>、窗簾全拉、傢俬全部貼牆、得暗燈——通常有嘢收埋。<b>開晒燈、開每個櫃、望上天花、望傢俬背後</b>，可疑位<b>影相影片</b>留底，交驗樓師或銀行睇。"},
+ {id:"s4",t:"考慮請<em>驗樓師</em>",
+  h:"樓齡愈高愈值得。<b>幾千蚊</b>避開一個滲漏／石屎無底洞好抵。可要求喺臨約加「<em>驗樓不滿意可取消</em>」條款（要業主同意）。"}
+]}
+];
+
+/* ============ state ============ */
+var KEY="hk_viewing_checklist_v1";
+var S;
+function blank(){return{props:[],cur:null,theme:"auto"};}
+function newProp(name){return{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+  name:name||"未命名盤",area:"",type:"private",checks:{},f:{},rating:0,notes:"",created:Date.now()};}
+try{S=JSON.parse(localStorage.getItem(KEY))||blank();}catch(e){S=blank();}
+if(!S.props||!S.props.length){var p0=newProp("第一個盤");S={props:[p0],cur:p0.id,theme:S.theme||"auto"};}
+if(!S.props.some(function(p){return p.id===S.cur;}))S.cur=S.props[0].id;
+
+var $=function(id){return document.getElementById(id);};
+function cur(){return S.props.find(function(p){return p.id===S.cur;});}
+var tSave;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));var s=$("saved");s.classList.add("on");clearTimeout(tSave);tSave=setTimeout(function(){s.classList.remove("on");},900);}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function visible(it,p){return !(it.hos&&p.type!=="hos")&&!(it.pvt&&p.type!=="private");}
+
+/* ============ theme ============ */
+function applyTheme(){var r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);
+  $("themeBtn").textContent="主題："+({auto:"自動",light:"淺色",dark:"深色"}[S.theme]);}
+$("themeBtn").onclick=function(){S.theme={auto:"light",light:"dark",dark:"auto"}[S.theme];applyTheme();save();};
+
+/* ============ property selector ============ */
+function renderSel(){
+  $("propSel").innerHTML=S.props.map(function(p){return '<option value="'+p.id+'"'+(p.id===S.cur?" selected":"")+'>'+esc(p.name)+(p.area?"（"+esc(p.area)+"）":"")+'</option>';}).join("");
+}
+$("propSel").onchange=function(){S.cur=this.value;save();renderAll();};
+$("addBtn").onclick=function(){
+  var n=prompt("新盤名稱（例：XX苑 A座 12樓 C室）");if(n===null)return;
+  var p=newProp(n.trim()||"未命名盤");S.props.push(p);S.cur=p.id;save();renderAll();showTab("data");
+};
+
+/* ============ checklist ============ */
+var CHECK='<div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>';
+function renderCheck(){
+  var p=cur(),html="",n=0;
+  SECTIONS.forEach(function(sec){
+    var items=sec.items.filter(function(it){return visible(it,p);});
+    if(!items.length)return;n++;
+    var done=items.filter(function(it){return p.checks[it.id];}).length;
+    html+='<section class="card"><div class="ch'+(sec.crit?" crit":"")+'"><div class="n">'+n+'</div><h2>'+sec.t+'</h2><span class="cnt">'+done+'/'+items.length+'</span></div>';
+    items.forEach(function(it){
+      html+='<div class="row'+(it.crit?" crit":"")+(p.checks[it.id]?" done":"")+'" data-id="'+it.id+'">'+CHECK+
+        '<div class="txt">'+(it.crit?'<span class="tag">必查</span>':'')+(it.hos?'<span class="tag hos">居屋</span>':'')+it.t+'</div>'+
+        '<div class="q" role="button" aria-label="點檢查">?</div></div>';
+      if(it.f){html+='<div class="fields">'+it.f.map(function(f){
+        return '<label>'+f[1]+'<input data-f="'+f[0]+'" placeholder="'+f[2]+'" '+(f[3]?'class="wide"':'inputmode="decimal"')+' value="'+esc(p.f[f[0]])+'"></label>';}).join("")+'</div>';}
+      html+='<div class="hint"><div class="in">'+it.h+'</div></div>';
+    });
+    html+='</section>';
+  });
+  $("sections").innerHTML=html;
+
+  [].forEach.call(document.querySelectorAll("#sections .row"),function(r){
+    r.onclick=function(){var id=r.dataset.id;p.checks[id]=!p.checks[id];r.classList.toggle("done",p.checks[id]);save();progress();renderCounts();};
+    var q=r.querySelector(".q");
+    q.onclick=function(e){e.stopPropagation();var h=r.nextElementSibling;while(h&&!h.classList.contains("hint"))h=h.nextElementSibling;
+      var open=q.classList.toggle("on");h.style.maxHeight=open?(h.scrollHeight+40)+"px":"0px";};
+  });
+  [].forEach.call(document.querySelectorAll("#sections input[data-f]"),function(el){
+    el.oninput=function(){p.f[el.dataset.f]=el.value.trim();save();};
+  });
+  renderStars();$("notes").value=p.notes||"";progress();
+}
+function renderCounts(){
+  var p=cur();
+  [].forEach.call(document.querySelectorAll("#sections .card"),function(card){
+    var rows=card.querySelectorAll(".row"),d=0;[].forEach.call(rows,function(r){if(p.checks[r.dataset.id])d++;});
+    card.querySelector(".cnt").textContent=d+"/"+rows.length;
+  });
+}
+function stats(p){
+  var t=0,d=0,c=0;
+  SECTIONS.forEach(function(s){s.items.forEach(function(it){if(!visible(it,p))return;t++;if(p.checks[it.id])d++;else if(it.crit)c++;});});
+  return{t:t,d:d,c:c};
+}
+function progress(){var s=stats(cur());$("pc").textContent=s.d;$("pt").textContent=s.t;$("pcrit").textContent=s.c;$("pbar").style.width=(s.t?s.d/s.t*100:0)+"%";}
+function renderStars(){
+  var p=cur(),h="";for(var i=1;i<=5;i++)h+='<button data-v="'+i+'" class="'+(i<=p.rating?"on":"")+'" aria-label="'+i+'星">★</button>';
+  $("stars").innerHTML=h;
+  [].forEach.call($("stars").children,function(b){b.onclick=function(){var v=+b.dataset.v;p.rating=(p.rating===v?0:v);save();renderStars();};});
+}
+$("notes").oninput=function(){cur().notes=this.value;save();};
+
+/* ============ compare ============ */
+function num(v){var n=parseFloat(String(v||"").replace(/[^\d.]/g,""));return isNaN(n)?null:n;}
+function renderCompare(){
+  if(!S.props.length){$("cmp").innerHTML='<div class="empty">未有盤。</div>';return;}
+  var rows=[
+    ["類型",function(p){return p.type==="hos"?"居屋":"私樓";}],
+    ["叫價（萬）",function(p){return num(p.f.price);},"min"],
+    ["最高估價（萬）",function(p){return num(p.f.val);},"max"],
+    ["估價差（萬）",function(p){var a=num(p.f.price),b=num(p.f.val);return a!=null&&b!=null?+(b-a).toFixed(1):null;},"diff"],
+    ["實用面積（呎）",function(p){return num(p.f.size);},"max"],
+    ["實用呎價",function(p){var a=num(p.f.price),s=num(p.f.size);return a&&s?Math.round(a*10000/s):null;},"min"],
+    ["樓齡（年）",function(p){var y=num(p.f.year);return y?new Date().getFullYear()-y:null;},"min"],
+    ["管理費（$/月）",function(p){return num(p.f.mgmt);},"min"],
+    ["行去港鐵（分）",function(p){return num(p.f.walk);},"min"],
+    ["返工（分）",function(p){return num(p.f.d1m);},"min"],
+    ["第二地點（分）",function(p){return num(p.f.d2m);},"min"],
+    ["完成度",function(p){var s=stats(p);return s.t?Math.round(s.d/s.t*100):0;},"max","%"],
+    ["未清必查",function(p){return stats(p).c;},"crit"],
+    ["評分",function(p){return p.rating||null;},"max","★"]
+  ];
+  var h='<table><thead><tr><th></th>'+S.props.map(function(p){return '<th style="position:static">'+esc(p.name)+'</th>';}).join("")+'</tr></thead><tbody>';
+  rows.forEach(function(r){
+    var vals=S.props.map(r[1]),nums=vals.filter(function(v){return typeof v==="number";});
+    var best=null;if(nums.length>1&&(r[2]==="min"||r[2]==="max"))best=r[2]==="min"?Math.min.apply(0,nums):Math.max.apply(0,nums);
+    h+='<tr><th>'+r[0]+'</th>'+vals.map(function(v){
+      var cls="";
+      if(r[2]==="diff"&&typeof v==="number"&&v<0)cls="bad";
+      if(r[2]==="crit"&&v>0)cls="bad";
+      if(best!=null&&v===best)cls="best";
+      var txt=v==null||v===""?"—":(r[3]==="★"?"★".repeat(v):v+(r[3]||""));
+      if(r[2]==="diff"&&typeof v==="number"&&v>0)txt="+"+v;
+      return '<td class="'+cls+'">'+txt+'</td>';}).join("")+'</tr>';
+  });
+  $("cmp").innerHTML=h+'</tbody></table>';
+}
+
+/* ============ data tab ============ */
+function renderData(){
+  var p=cur();$("pName").value=p.name;$("pArea").value=p.area||"";
+  [].forEach.call($("pType").children,function(b){b.classList.toggle("on",b.dataset.v===p.type);});
+}
+$("pName").oninput=function(){cur().name=this.value||"未命名盤";save();renderSel();};
+$("pArea").oninput=function(){cur().area=this.value;save();renderSel();};
+[].forEach.call($("pType").children,function(b){b.onclick=function(){cur().type=b.dataset.v;save();renderData();renderCheck();};});
+$("delBtn").onclick=function(){
+  var p=cur();if(!confirm("刪除「"+p.name+"」？呢個盤嘅剔選、數字同筆記會消失。"))return;
+  S.props=S.props.filter(function(x){return x.id!==p.id;});
+  if(!S.props.length)S.props.push(newProp("第一個盤"));S.cur=S.props[0].id;save();renderAll();
+};
+$("expBtn").onclick=function(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="睇樓checklist-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+};
+$("impFile").onchange=function(){
+  var f=this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(rd.result);if(!d.props||!d.props.length)throw 0;
+    if(!confirm("匯入會取代而家全部資料，確定？"))return;S=d;if(!S.theme)S.theme="auto";S.cur=S.props[0].id;save();applyTheme();renderAll();alert("匯入完成");}
+    catch(e){alert("檔案格式唔啱，請揀由呢個app匯出嘅 JSON。");}};
+  rd.readAsText(f);this.value="";
+};
+$("wipeBtn").onclick=function(){
+  if(!confirm("清除全部盤同資料？冇得還原（除非你有匯出備份）。"))return;
+  var p=newProp("第一個盤");S={props:[p],cur:p.id,theme:S.theme};save();renderAll();
+};
+
+/* ============ tabs ============ */
+function showTab(t){
+  [].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.classList.toggle("on",b.dataset.tab===t);});
+  ["check","compare","data"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==t);});
+  $("progWrap").classList.toggle("hide",t!=="check");
+  if(t==="compare")renderCompare();if(t==="data")renderData();
+  window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){showTab(b.dataset.tab);};});
+
+function renderAll(){renderSel();renderCheck();renderData();if(!$("v-compare").classList.contains("hide"))renderCompare();}
+applyTheme();renderAll();
+})();
+</script>
+</body>
+</html>
